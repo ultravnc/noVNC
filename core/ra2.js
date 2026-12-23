@@ -202,6 +202,7 @@ export default class RSAAESAuthenticationState extends EventTargetMixin {
         if (this._sock.rQshift16() !== clientKeyBytes) {
             throw new Error("RA2: wrong encrypted message length");
         }
+        await this._waitSockAsync(clientKeyBytes);
         const serverEncryptedRandom = this._sock.rQshiftBytes(clientKeyBytes);
         const serverRandom = await legacyCrypto.decrypt(
             { name: "RSA-PKCS1-v1_5" }, clientRSACipher, serverEncryptedRandom);

@@ -2274,6 +2274,7 @@ export default class RFB extends EventTargetMixin {
         if (this._fbDepth == 24) {
             encs.push(encodings.pseudoEncodingVMwareCursor);
             encs.push(encodings.pseudoEncodingCursor);
+            if (this.remotePointerPosition) encs.push(-232); // RFB PointerPos
         }
 
         RFB.messages.clientEncodings(this._sock, encs);
@@ -2687,6 +2688,12 @@ export default class RFB extends EventTargetMixin {
             case encodings.pseudoEncodingVMwareCursor:
                 return this._handleVMwareCursor();
 
+            case -232: // RFB PointerPos
+                this.dispatchEvent(new CustomEvent("remotepointer", {
+                    detail: { x: this._FBU.x, y: this._FBU.y },
+                }));
+                return true;
+
             case encodings.pseudoEncodingCursor:
                 return this._handleCursor();
 
@@ -3043,6 +3050,7 @@ export default class RFB extends EventTargetMixin {
             hotx: hotx, hoty: hoty, w: w, h: h,
         };
         this._refreshCursor();
+        if (this.remotePointerPosition) this.dispatchEvent(new Event("remotepointershape"));
     }
 
     _shouldShowDotCursor() {
