@@ -3803,6 +3803,19 @@ describe('Remote Frame Buffer protocol client', function () {
 
         });
 
+        it('should handle fragmented UltraVNC MonitorInfo before Bell', function () {
+            const counts = [];
+            const bell = sinon.spy();
+            client.addEventListener("ultraVncMonitorInfo", e => counts.push(e.detail.count));
+            client.addEventListener("bell", bell);
+
+            // FakeWebSocket delivers these bytes one at a time.
+            client._sock._websocket._receiveData(new Uint8Array([252, 2, 0, 0, 2]));
+
+            expect(counts).to.deep.equal([2]);
+            expect(bell).to.have.been.calledOnce;
+        });
+
         it('should fire the bell callback on Bell', function () {
             const spy = sinon.spy();
             client.addEventListener("bell", spy);

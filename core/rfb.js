@@ -2634,7 +2634,7 @@ export default class RFB extends EventTargetMixin {
                 return true;
 
             case 252:  // UltraVNC rfbMonitorInfo
-                if (this._sock.rQwait("MonitorInfo", 3)) { return false; }
+                if (this._sock.rQwait("MonitorInfo", 3, 1)) { return false; }
                 this._ultraVncMonitorCount = this._sock.rQshift8();
                 this._sock.rQskipBytes(2);
                 this.dispatchEvent(new CustomEvent("ultraVncMonitorInfo",
